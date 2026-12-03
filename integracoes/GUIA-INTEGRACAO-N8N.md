@@ -19,6 +19,14 @@ Este guia explica passo a passo como conectar o checkout do projeto **Natal Mág
    - **`Gerar Pix Mercado Pago / Asaas`** (somente para `pix`)
    - **`Gerar Roteiro Papai Noel`** (OpenAI LLM com nome, pronúncia e elogio)
    - **`Enviar Video WhatsApp`** (Evolution API ou Z-API para `whatsapp_responsavel`)
+   - **`Gerar Certificado PDF`** (Converte HTML -> PDF A4 usando os templates em `integracoes/templates-pdf/`)
+   - **`Enviar Certificado PDF WhatsApp`** (Entrega o Certificado Oficial em PDF no WhatsApp)
+
+> **Templates HTML prontos para automação de PDF:**
+> - [`integracoes/templates-pdf/certificado-bom-comportamento.html`](./templates-pdf/certificado-bom-comportamento.html) (A4 Paisagem com selo de cera e foto da criança)
+> - [`integracoes/templates-pdf/carta-oficial-papai-noel.html`](./templates-pdf/carta-oficial-papai-noel.html) (A4 Retrato para o Order Bump)
+>
+> Ambos aceitam os placeholders `{{nome_crianca}}`, `{{elogio}}`, `{{nome_responsavel}}`, `{{pedido_id}}` e `{{foto_crianca}}`.
 
 ---
 

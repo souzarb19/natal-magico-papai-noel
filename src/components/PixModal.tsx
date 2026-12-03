@@ -8,6 +8,7 @@ import {
   MessageCircle,
   Sparkles,
   Receipt,
+  ScrollText,
 } from 'lucide-react';
 import type { CheckoutFormData, CheckoutSubmissionResult } from '../types';
 import { generatePixPayload } from '../services/checkoutService';
@@ -18,6 +19,7 @@ interface PixModalProps {
   orderData: CheckoutFormData | null;
   pixCode?: string;
   submissionResult?: CheckoutSubmissionResult | null;
+  onOpenCertificateModal?: () => void;
 }
 
 export const PixModal: React.FC<PixModalProps> = ({
@@ -26,6 +28,7 @@ export const PixModal: React.FC<PixModalProps> = ({
   orderData,
   pixCode,
   submissionResult,
+  onOpenCertificateModal,
 }) => {
   const [copiedForCode, setCopiedForCode] = useState<string | null>(null);
 
@@ -221,6 +224,17 @@ export const PixModal: React.FC<PixModalProps> = ({
               </>
             )}
           </button>
+
+          {onOpenCertificateModal && (
+            <button
+              type="button"
+              onClick={onOpenCertificateModal}
+              className="mt-2.5 flex w-full items-center justify-center gap-2 rounded-xl border border-[#D97706]/45 bg-amber-50/75 py-2.5 px-3 text-xs sm:text-sm font-bold text-[#B45309] hover:bg-amber-100/80 transition-colors cursor-pointer"
+            >
+              <ScrollText className="h-4 w-4 shrink-0" />
+              Visualizar / Baixar Certificado &amp; Carta (PDF)
+            </button>
+          )}
         </div>
 
         {/* Delivery & Security Note */}

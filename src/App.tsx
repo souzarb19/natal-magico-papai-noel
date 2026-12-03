@@ -25,6 +25,8 @@ import {
   Mic,
   ArrowRight,
   ScrollText,
+  Printer,
+  Mail,
 } from 'lucide-react';
 import {
   PACKAGES,
@@ -39,6 +41,10 @@ import {
   getUtmParams,
   generateOrderId,
 } from './services/checkoutService';
+import {
+  printOrSaveAsPdf,
+  type OfficialDocumentType,
+} from './services/certificateService';
 import type {
   CheckoutFormData,
   CheckoutSubmissionResult,
@@ -50,6 +56,7 @@ import { VideoPreviewModal } from './components/VideoPreviewModal';
 import { PixModal } from './components/PixModal';
 import { SocialProofToast } from './components/SocialProofToast';
 import { StickyMobileCTA } from './components/StickyMobileCTA';
+import { CertificateGeneratorModal } from './components/CertificateGeneratorModal';
 
 function formatWhatsAppMask(value: string): string {
   const digits = value.replace(/\D/g, '').slice(0, 11);
@@ -103,6 +110,9 @@ export function App() {
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
   const [isVideoOpen, setIsVideoOpen] = useState(false);
   const [isPixModalOpen, setIsPixModalOpen] = useState(false);
+  const [isCertificateModalOpen, setIsCertificateModalOpen] = useState(false);
+  const [certificateModalTab, setCertificateModalTab] =
+    useState<OfficialDocumentType>('certificate');
   const [submittedOrder, setSubmittedOrder] = useState<CheckoutFormData | null>(null);
   const [submissionResult, setSubmissionResult] =
     useState<CheckoutSubmissionResult | null>(null);
@@ -111,6 +121,11 @@ export function App() {
   const [hasScrolledPastHero, setHasScrolledPastHero] = useState(false);
   const [cardSuccess, setCardSuccess] = useState(false);
   const [openFaqId, setOpenFaqId] = useState<string>('faq-1');
+
+  const openCertificateModal = (tab: OfficialDocumentType = 'certificate') => {
+    setCertificateModalTab(tab);
+    setIsCertificateModalOpen(true);
+  };
 
   const howItWorksRef = useRef<HTMLElement | null>(null);
   const testimonialsRef = useRef<HTMLElement | null>(null);
@@ -642,13 +657,13 @@ export function App() {
                     a foto dele dentro do Livro dos Bons Meninos.
                   </p>
 
-                  <div className="flex items-center gap-4 rounded-2xl bg-white p-3.5 border border-amber-200/80 shadow-xs">
+                  <div className="flex flex-col sm:flex-row sm:items-center gap-4 rounded-2xl bg-white p-3.5 border border-amber-200/80 shadow-xs">
                     <img
                       src="./magic-book.jpg"
                       alt="Livro Mágico e Certificado Oficial de Bom Comportamento"
-                      className="h-16 w-20 rounded-xl object-cover shrink-0"
+                      className="h-20 w-full sm:h-16 sm:w-20 rounded-xl object-cover shrink-0"
                     />
-                    <div>
+                    <div className="flex-1">
                       <p className="text-xs sm:text-sm font-extrabold text-[#1E293B]">
                         Inclui Certificado Oficial de Bom Comportamento
                       </p>
@@ -656,6 +671,14 @@ export function App() {
                         Enviado em PDF pronto para imprimir e colocar junto com
                         os presentes (Pacotes Mágico e Irmãos).
                       </p>
+                      <button
+                        type="button"
+                        onClick={() => openCertificateModal('certificate')}
+                        className="mt-2 inline-flex items-center gap-1.5 text-xs font-extrabold text-[#B91C1C] hover:text-[#991B1B] underline decoration-[#F59E0B] underline-offset-4 cursor-pointer"
+                      >
+                        <ScrollText className="h-3.5 w-3.5" />
+                        Ver &amp; Baixar Certificado / Carta em PDF
+                      </button>
                     </div>
                   </div>
                 </div>
@@ -1058,6 +1081,48 @@ export function App() {
                     </strong>
                     .
                   </p>
+                  <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        printOrSaveAsPdf('certificate', {
+                          childName: submittedOrder.nome_crianca,
+                          praise: submittedOrder.elogio,
+                          parentName: submittedOrder.nome_responsavel,
+                          orderId:
+                            submissionResult?.pedido_id ||
+                            submittedOrder.pedido_id,
+                          childPhotoUrl: submittedOrder.foto_crianca,
+                          packageId: submittedOrder.pacote_selecionado,
+                        })
+                      }
+                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-[#15803D] px-5 py-3 text-sm font-extrabold text-white shadow-md hover:bg-[#166534] transition-colors cursor-pointer"
+                    >
+                      <Printer className="h-4 w-4" />
+                      Baixar Certificado Oficial (PDF)
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() =>
+                        printOrSaveAsPdf('letter', {
+                          childName: submittedOrder.nome_crianca,
+                          praise: submittedOrder.elogio,
+                          parentName: submittedOrder.nome_responsavel,
+                          orderId:
+                            submissionResult?.pedido_id ||
+                            submittedOrder.pedido_id,
+                          childPhotoUrl: submittedOrder.foto_crianca,
+                          packageId: submittedOrder.pacote_selecionado,
+                        })
+                      }
+                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-amber-50 px-5 py-3 text-sm font-extrabold text-[#B45309] border border-[#F59E0B]/50 hover:bg-amber-100 transition-colors cursor-pointer"
+                    >
+                      <Mail className="h-4 w-4" />
+                      Baixar Carta do Polo Norte (PDF)
+                    </button>
+                  </div>
+
                   <button
                     type="button"
                     onClick={() => setCardSuccess(false)}
@@ -1339,6 +1404,19 @@ export function App() {
                       </strong>
                       !”
                     </p>
+                    <div className="mt-3 pt-2.5 border-t border-amber-200/70 flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-[11px] font-medium text-slate-500">
+                        Pronto para imprimir em A4 (alta resolução)
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => openCertificateModal('certificate')}
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-white px-3 py-1.5 text-xs font-extrabold text-[#B91C1C] border border-[#F59E0B]/50 shadow-xs hover:bg-amber-50 transition-colors cursor-pointer"
+                      >
+                        <ScrollText className="h-3.5 w-3.5" />
+                        Ver &amp; Baixar Certificado / Carta em PDF
+                      </button>
+                    </div>
                   </div>
 
                   {/* Upload de Foto (visível apenas se Pacote Mágico ou Família) */}
@@ -1791,18 +1869,54 @@ export function App() {
           (submittedOrder ? generatePixPayload(submittedOrder) : undefined)
         }
         submissionResult={submissionResult}
+        onOpenCertificateModal={() => openCertificateModal('certificate')}
+      />
+
+      <CertificateGeneratorModal
+        key={isCertificateModalOpen ? `open-${certificateModalTab}` : 'closed'}
+        isOpen={isCertificateModalOpen}
+        onClose={() => setIsCertificateModalOpen(false)}
+        initialTab={certificateModalTab}
+        data={{
+          childName:
+            submittedOrder?.nome_crianca || nomeCrianca.trim() || 'Helena',
+          praise:
+            submittedOrder?.elogio ||
+            elogio.trim() ||
+            'ajudou muito a mamãe e brilhou este ano',
+          parentName:
+            submittedOrder?.nome_responsavel ||
+            nomeResponsavel.trim() ||
+            'Família Querida',
+          orderId:
+            submissionResult?.pedido_id ||
+            submittedOrder?.pedido_id ||
+            'NOEL-2026-OURO',
+          childPhotoUrl: submittedOrder?.foto_crianca ?? fotoCrianca,
+          packageId: submittedOrder?.pacote_selecionado || selectedPackageId,
+        }}
       />
 
       {/* Prova Social Flutuante e Barra Sticky Mobile */}
       <SocialProofToast
-        hidden={isVideoOpen || isPixModalOpen || !hasScrolledPastHero}
+        hidden={
+          isVideoOpen ||
+          isPixModalOpen ||
+          isCertificateModalOpen ||
+          !hasScrolledPastHero
+        }
       />
 
       <StickyMobileCTA
         priceFormatted={finalTotalFormatted}
         packageName={selectedPackage.name}
         onCtaClick={() => scrollToSection(checkoutRef)}
-        hidden={isVideoOpen || isPixModalOpen || isCheckoutVisible}
+        hidden={
+          isVideoOpen ||
+          isPixModalOpen ||
+          isCertificateModalOpen ||
+          isCheckoutVisible
+        }
       />
     </div>
   );

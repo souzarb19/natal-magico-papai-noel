@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Certificado Oficial de Bom Comportamento — {{nome_crianca}}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,600;0,700;0,800;1,600&family=Great+Vibes&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    @page { size: A4 landscape; margin: 0; }
+    * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    html, body { margin: 0; padding: 0; background: #FFFDF9; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #1E293B; }
+    .certificate-page {
+      width: 297mm;
+      height: 210mm;
+      background: radial-gradient(circle at 50% 35%, #FFFDF9 0%, #FDF6E7 70%, #F7EAD2 100%);
+      padding: 13mm;
+      position: relative;
+      overflow: hidden;
+    }
+    .outer-border { width: 100%; height: 100%; border: 3px solid #B45309; padding: 4mm; background: rgba(255, 253, 249, 0.55); }
+    .inner-border {
+      width: 100%;
+      height: 100%;
+      border: 1.5px dashed #D97706;
+      padding: 9mm 14mm;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: center;
+    }
+    .official-pill {
+      display: inline-block;
+      background: linear-gradient(90deg, #991B1B, #B91C1C, #991B1B);
+      color: #FEF3C7;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      padding: 5px 18px;
+      border-radius: 999px;
+      border: 1px solid #F59E0B;
+    }
+    .title { font-family: 'Fraunces', Georgia, serif; font-size: 32px; font-weight: 800; color: #991B1B; margin: 6px 0 0; }
+    .subtitle { font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #B45309; margin: 4px 0 0; }
+    .photo-frame img { width: 76px; height: 76px; object-fit: cover; border-radius: 50%; border: 3px solid #D97706; }
+    .child-name { font-family: 'Fraunces', Georgia, serif; font-size: 40px; font-weight: 800; color: #1E293B; margin: 4px auto; padding: 2px 26px 4px; border-bottom: 2px solid #F59E0B; display: inline-block; }
+    .praise-box { max-width: 195mm; margin: 6px auto 0; background: rgba(255,255,255,0.85); border: 1px solid rgba(217,119,6,0.35); border-radius: 14px; padding: 10px 22px; font-size: 14px; line-height: 1.55; color: #334155; }
+    .praise-highlight { color: #15803D; font-weight: 800; }
+    .footer-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
+    .signature-block { width: 58mm; text-align: center; }
+    .signature-script { font-family: 'Great Vibes', cursive; font-size: 30px; color: #991B1B; margin-bottom: 4px; }
+    .signature-line { border-top: 1px solid #94A3B8; padding-top: 4px; font-size: 10px; font-weight: 700; color: #475569; text-transform: uppercase; letter-spacing: 0.08em; }
+    .wax-seal { width: 66px; height: 66px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #DC2626 0%, #991B1B 68%, #7F1D1D 100%); border: 3px double #FCD34D; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #FEF3C7; margin: 0 auto 4px; }
+    .wax-seal strong { font-family: 'Fraunces', serif; font-size: 18px; line-height: 1; }
+    .wax-seal span { font-size: 7px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
+    .registry-code { font-size: 9px; font-weight: 700; color: #64748B; letter-spacing: 0.08em; }
+  </style>
+</head>
+<body>
+  <div class="certificate-page">
+    <div class="outer-border">
+      <div class="inner-border">
+        <div>
+          <span class="official-pill">Oficina Oficial do Polo Norte • Lista de Ouro 2026</span>
+          <h1 class="title">Certificado de Bom Comportamento</h1>
+          <p class="subtitle">Registro Especial do Livro Mágico do Papai Noel</p>
+        </div>
+
+        <div>
+          <!-- Caso {{foto_crianca}} esteja vazia, exiba apenas o texto ou substitua via n8n -->
+          <div class="photo-frame" style="margin-bottom: 6px;">
+            <img src="{{foto_crianca}}" alt="Foto de {{nome_crianca}}" onerror="this.style.display='none'" />
+          </div>
+          <p style="font-size: 13px; color: #475569; margin: 0;">Este documento real certifica com muita alegria que</p>
+          <h2 class="child-name">{{nome_crianca}}</h2>
+          <div class="praise-box">
+            Conquistou seu lugar de honra na <strong>Lista de Ouro de Natal 2026</strong>,
+            reconhecido diretamente pelo Papai Noel e seus duendes porque
+            <span class="praise-highlight">{{elogio}}</span>,
+            enchendo de orgulho o coração de <strong>{{nome_responsavel}}</strong>.
+          </div>
+        </div>
+
+        <div class="footer-row">
+          <div class="signature-block">
+            <div class="signature-script">Papai Noel</div>
+            <div class="signature-line">Papai Noel • Polo Norte</div>
+          </div>
+          <div>
+            <div class="wax-seal">
+              <strong>S.C.</strong>
+              <span>Aprovado 2026</span>
+            </div>
+            <span class="registry-code">REGISTRO: {{pedido_id}}</span>
+          </div>
+          <div class="signature-block">
+            <div class="signature-script">Bernard</div>
+            <div class="signature-line">Bernard • Duende-Chefe</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

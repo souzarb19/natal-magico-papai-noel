@@ -181,9 +181,69 @@
       "name": "Enviar Video WhatsApp",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [1320, 320],
+      "position": [1320, 240],
       "notesInFlow": true,
       "notes": "EVOLUTION API: POST /message/sendMedia/{instancia} com header 'apikey'.\nZ-API: Altere URL para https://api.z-api.io/instances/SUA_INSTANCIA/token/SEU_TOKEN/send-video, header 'Client-Token', e body com campos 'phone', 'video' e 'caption'."
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.pdfshift.io/v3/convert/pdf",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-API-Key",
+              "value": "SUA_API_KEY_PDFSHIFT_OU_GOTENBERG"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"source\": \"<h1>Certificado Oficial de Bom Comportamento</h1><p>Certificamos que <strong>{{$json.body?.nome_crianca || $('Webhook Pedido Natal').item.json.body.nome_crianca}}</strong> esta na Lista de Ouro 2026 porque <strong>{{$json.body?.elogio || $('Webhook Pedido Natal').item.json.body.elogio}}</strong>. Registro: {{$json.body?.pedido_id || $('Webhook Pedido Natal').item.json.body.pedido_id}}</p>\",\n  \"landscape\": true,\n  \"format\": \"A4\",\n  \"margin\": \"0mm\"\n}",
+        "options": {}
+      },
+      "id": "b8c4e1a0-1006-4a01-9001-000000000006",
+      "name": "Gerar Certificado PDF",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1320, 440],
+      "notesInFlow": true,
+      "notes": "Gera o Certificado Oficial em PDF A4 usando o template completo em integracoes/templates-pdf/certificado-bom-comportamento.html (compatível com PDFShift, Gotenberg ou Browserless). Caso order_bump_ativo seja true, duplique este nó com integracoes/templates-pdf/carta-oficial-papai-noel.html."
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://SUA-EVOLUTION-API.COM/message/sendMedia/SUA_INSTANCIA",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "SUA_API_KEY_EVOLUTION_OU_ZAPI_CLIENT_TOKEN"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"number\": \"55{{($json.body?.whatsapp_responsavel || $('Webhook Pedido Natal').item.json.body.whatsapp_responsavel).replace(/\\D/g, '')}}\",\n  \"mediatype\": \"document\",\n  \"mimetype\": \"application/pdf\",\n  \"caption\": \"📜 Certificado Oficial de Bom Comportamento do Papai Noel para {{$json.body?.nome_crianca || $('Webhook Pedido Natal').item.json.body.nome_crianca}}! Imprima em A4 para colocar junto com os presentes 🎄✨\",\n  \"media\": \"{{$json.url || 'https://URL-DO-CERTIFICADO-GERADO.PDF'}}\",\n  \"fileName\": \"certificado-papai-noel-{{$json.body?.pedido_id || $('Webhook Pedido Natal').item.json.body.pedido_id}}.pdf\"\n}",
+        "options": {}
+      },
+      "id": "b8c4e1a0-1007-4a01-9001-000000000007",
+      "name": "Enviar Certificado PDF WhatsApp",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1580, 440],
+      "notesInFlow": true,
+      "notes": "Envia o Certificado Oficial (e opcionalmente a Carta Oficial do Polo Norte) em PDF direto no WhatsApp do responsável logo após a geração."
     }
   ],
   "pinData": {},
@@ -235,6 +295,22 @@
             "node": "Enviar Video WhatsApp",
             "type": "main",
             "index": 0
+          },
+          {
+            "node": "Gerar Certificado PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gerar Certificado PDF": {
+      "main": [
+        [
+          {
+            "node": "Enviar Certificado PDF WhatsApp",
+            "type": "main",
+            "index": 0
           }
         ]
       ]
@@ -244,7 +320,7 @@
   "settings": {
     "executionOrder": "v1"
   },
-  "versionId": "b8c4e1a0-9999-4a01-9001-202612030001",
+  "versionId": "b8c4e1a0-9999-4a01-9001-202612030002",
   "meta": {
     "templateCredsSetupCompleted": false,
     "instanceId": "natal-magico-2026"
@@ -256,6 +332,9 @@
     },
     {
       "name": "checkout"
+    },
+    {
+      "name": "pdf-certificado"
     }
   ]
 }

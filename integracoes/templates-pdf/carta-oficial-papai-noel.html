@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Carta Oficial do Polo Norte — {{nome_crianca}}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,600;0,700;0,800;1,600&family=Great+Vibes&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    @page { size: A4 portrait; margin: 0; }
+    * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    html, body { margin: 0; padding: 0; background: #FFFDF9; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #1E293B; }
+    .letter-page { width: 210mm; min-height: 297mm; background: linear-gradient(180deg, #FFFDF9 0%, #FDF7EA 100%); padding: 12mm; }
+    .airmail-border {
+      width: 100%;
+      min-height: 273mm;
+      padding: 3.5mm;
+      background: repeating-linear-gradient(135deg, #B91C1C 0px, #B91C1C 14px, #FFFDF9 14px, #FFFDF9 22px, #15803D 22px, #15803D 36px, #FFFDF9 36px, #FFFDF9 44px);
+      border-radius: 10px;
+    }
+    .letter-paper { background: #FFFDF9; min-height: 266mm; border-radius: 6px; padding: 14mm 16mm; border: 1px solid #E2D5BE; display: flex; flex-direction: column; justify-content: space-between; }
+    .letter-top { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #F3E5CC; padding-bottom: 14px; }
+    .brand-title { font-family: 'Fraunces', serif; font-size: 22px; font-weight: 800; color: #991B1B; margin: 0; }
+    .brand-sub { font-size: 11px; font-weight: 700; color: #B45309; letter-spacing: 0.1em; text-transform: uppercase; margin: 4px 0 0; }
+    .postmark { border: 2px dashed #B91C1C; border-radius: 12px; padding: 8px 12px; text-align: center; transform: rotate(-3deg); background: #FFF8EE; }
+    .postmark strong { display: block; font-size: 10px; font-weight: 800; color: #B91C1C; text-transform: uppercase; letter-spacing: 0.12em; }
+    .postmark span { font-size: 9px; font-weight: 600; color: #64748B; }
+    .letter-body { margin: 18px 0; font-size: 14.5px; line-height: 1.75; color: #334155; }
+    .date-line { text-align: right; font-size: 12px; font-weight: 600; color: #64748B; margin-bottom: 16px; }
+    .salutation { font-family: 'Fraunces', serif; font-size: 25px; font-weight: 800; color: #B91C1C; margin: 0 0 14px; }
+    .highlight-card { margin: 18px 0; padding: 14px 18px; border-left: 4px solid #D97706; background: #FFF8EC; border-radius: 0 12px 12px 0; font-weight: 600; color: #1E293B; }
+    .highlight-card strong { color: #15803D; }
+    .ps-box { margin-top: 18px; padding: 12px 16px; border-radius: 12px; background: #F0FDF4; border: 1px solid #BBF7D0; font-size: 13px; color: #166534; }
+    .letter-footer { display: flex; align-items: flex-end; justify-content: space-between; border-top: 2px solid #F3E5CC; padding-top: 14px; }
+    .santa-sign { font-family: 'Great Vibes', cursive; font-size: 42px; color: #991B1B; margin: 4px 0 0; line-height: 1; }
+    .order-ref { text-align: right; font-size: 10px; font-weight: 700; color: #94A3B8; letter-spacing: 0.08em; }
+  </style>
+</head>
+<body>
+  <div class="letter-page">
+    <div class="airmail-border">
+      <div class="letter-paper">
+        <div>
+          <div class="letter-top">
+            <div>
+              <h1 class="brand-title">Correio Expresso do Polo Norte</h1>
+              <p class="brand-sub">Carta Oficial da Oficina do Papai Noel • Natal 2026</p>
+            </div>
+            <div class="postmark">
+              <strong>Polo Norte • Via Aérea</strong>
+              <span>Trenó Expresso • Dez 2026</span>
+            </div>
+          </div>
+
+          <div class="letter-body">
+            <p class="date-line">Oficina do Polo Norte, Dezembro de 2026</p>
+            <h2 class="salutation">Ho, ho, ho! Querido(a) {{nome_crianca}},</h2>
+
+            <p>
+              Aqui está nevando muito lá fora enquanto eu, a Mamãe Noel e todos os duendes
+              terminamos os últimos preparativos mágicos na oficina. Mas hoje fiz uma pausa
+              especial na frente da lareira para escrever esta carta diretamente para você!
+            </p>
+
+            <p>
+              Abri o meu grande <strong>Livro Mágico de Ouro</strong> e os olhos das renas até
+              brilharam quando vimos o seu nome registrado lá. Fiquei sabendo com muito orgulho
+              por <strong>{{nome_responsavel}}</strong> de tudo o que você conquistou neste ano:
+            </p>
+
+            <div class="highlight-card">
+              “O Papai Noel ficou emocionado ao saber que você <strong>{{elogio}}</strong>!”
+            </div>
+
+            <p>
+              É por atitudes especiais assim que o espírito do Natal fica ainda mais forte e
+              iluminado. Continue sendo essa criança incrível, carinhosa e cheia de luz.
+              O Rudolph e toda a equipe de renas já estão conferindo a rota da sua casa para
+              a grande noite!
+            </p>
+
+            <div class="ps-box">
+              <strong>P.S. Secreto do Noel:</strong> Não se esqueça de dormir cedo na véspera
+              de Natal e, se puder, deixe um copinho de água ou leite para as renas — elas
+              adoram! 🦌✨
+            </div>
+          </div>
+        </div>
+
+        <div class="letter-footer">
+          <div>
+            <p style="margin: 0; font-size: 13px; color: #475569;">Com todo o meu carinho e pó mágico de Natal,</p>
+            <div class="santa-sign">Papai Noel</div>
+          </div>
+          <div class="order-ref">
+            <div>CARTA OFICIAL AUTENTICADA</div>
+            <div>PROTOCOLO: {{pedido_id}}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
