@@ -108,6 +108,7 @@ export function App() {
     useState<CheckoutSubmissionResult | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isCheckoutVisible, setIsCheckoutVisible] = useState(false);
+  const [hasScrolledPastHero, setHasScrolledPastHero] = useState(false);
   const [cardSuccess, setCardSuccess] = useState(false);
   const [openFaqId, setOpenFaqId] = useState<string>('faq-1');
 
@@ -126,6 +127,15 @@ export function App() {
 
   const showPhotoUpload =
     selectedPackageId === 'Magico' || selectedPackageId === 'Irmaos';
+
+  useEffect(() => {
+    const onScroll = () => {
+      setHasScrolledPastHero(window.scrollY > 260);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   useEffect(() => {
     const el = checkoutRef.current;
@@ -1784,7 +1794,9 @@ export function App() {
       />
 
       {/* Prova Social Flutuante e Barra Sticky Mobile */}
-      <SocialProofToast hidden={isVideoOpen || isPixModalOpen} />
+      <SocialProofToast
+        hidden={isVideoOpen || isPixModalOpen || !hasScrolledPastHero}
+      />
 
       <StickyMobileCTA
         priceFormatted={finalTotalFormatted}
