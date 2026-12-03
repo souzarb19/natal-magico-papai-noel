@@ -1,0 +1,261 @@
+{
+  "name": "Natal Magico - Pedido Papai Noel 3D",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "pedido-natal",
+        "responseMode": "onReceived",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "id": "b8c4e1a0-1001-4a01-9001-000000000001",
+      "name": "Webhook Pedido Natal",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [220, 320],
+      "webhookId": "pedido-natal",
+      "notesInFlow": true,
+      "notes": "Recebe POST JSON do checkout (src/services/checkoutService.ts) com os dados do pedido, valor_total, order_bump_ativo, pedido_id e UTMs."
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "id": "cond-metodo-pix",
+                    "leftValue": "={{ $json.body.metodo_pagamento }}",
+                    "rightValue": "pix",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "pix"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "id": "cond-metodo-cartao",
+                    "leftValue": "={{ $json.body.metodo_pagamento }}",
+                    "rightValue": "cartao",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "cartao"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "none"
+        }
+      },
+      "id": "b8c4e1a0-1002-4a01-9001-000000000002",
+      "name": "Switch Metodo Pagamento",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [480, 320],
+      "notesInFlow": true,
+      "notes": "Roteia pedidos 'pix' para geração de cobrança Pix no gateway e pedidos 'cartao' direto para produção."
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.mercadopago.com/v1/payments",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer SEU_ACCESS_TOKEN_MERCADOPAGO_OU_ASAAS"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "X-Idempotency-Key",
+              "value": "={{$json.body.pedido_id}}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"transaction_amount\": {{$json.body.valor_total}},\n  \"description\": \"Video Personalizado Papai Noel - Pedido {{$json.body.pedido_id}} ({{$json.body.pacote_selecionado}})\",\n  \"payment_method_id\": \"pix\",\n  \"external_reference\": \"{{$json.body.pedido_id}}\",\n  \"payer\": {\n    \"email\": \"cliente@natalmagico.com.br\",\n    \"first_name\": \"{{$json.body.nome_responsavel}}\"\n  },\n  \"metadata\": {\n    \"pedido_id\": \"{{$json.body.pedido_id}}\",\n    \"whatsapp_responsavel\": \"{{$json.body.whatsapp_responsavel}}\",\n    \"nome_crianca\": \"{{$json.body.nome_crianca}}\",\n    \"order_bump_ativo\": {{$json.body.order_bump_ativo || false}},\n    \"valor_order_bump\": {{$json.body.valor_order_bump || 0}},\n    \"utm_source\": \"{{$json.body.utm_source || ''}}\",\n    \"utm_medium\": \"{{$json.body.utm_medium || ''}}\",\n    \"utm_campaign\": \"{{$json.body.utm_campaign || ''}}\"\n  }\n}",
+        "options": {}
+      },
+      "id": "b8c4e1a0-1003-4a01-9001-000000000003",
+      "name": "Gerar Pix Mercado Pago / Asaas",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [760, 200],
+      "notesInFlow": true,
+      "notes": "MERCADO PAGO: Use URL https://api.mercadopago.com/v1/payments e header Authorization: Bearer SEU_ACCESS_TOKEN.\nASAAS: Troque a URL para https://api.asaas.com/v3/payments, substitua Authorization pelo header access_token e envie billingType: 'PIX', value: {{$json.body.valor_total}}.\nEm produção, aguarde o webhook de confirmação do pagamento antes de avançar para a geração do vídeo."
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "Você é o Papai Noel falando diretamente da Oficina Mágica do Polo Norte em português do Brasil. Escreva falas calorosas, encantadoras, naturais para narração em vídeo 3D e com duração entre 35 e 50 segundos.",
+              "role": "system"
+            },
+            {
+              "content": "=Crie o roteiro personalizado do Papai Noel com base nos dados do pedido abaixo:\n\n- Pedido ID: {{$json.body?.pedido_id || $('Webhook Pedido Natal').item.json.body.pedido_id}}\n- Pacote: {{$json.body?.pacote_selecionado || $('Webhook Pedido Natal').item.json.body.pacote_selecionado}}\n- Nome da criança: {{$json.body?.nome_crianca || $('Webhook Pedido Natal').item.json.body.nome_crianca}}\n- Guia de pronúncia: {{$json.body?.pronuncia || $('Webhook Pedido Natal').item.json.body.pronuncia || 'Pronúncia padrão'}}\n- Elogio principal: {{$json.body?.elogio || $('Webhook Pedido Natal').item.json.body.elogio}}\n- Livro Mágico com foto incluída: {{($json.body?.foto_crianca || $('Webhook Pedido Natal').item.json.body.foto_crianca) ? 'Sim, mencionar que a foto apareceu no Livro Mágico' : 'Não'}}\n- Bônus Order Bump ativo: {{($json.body?.order_bump_ativo || $('Webhook Pedido Natal').item.json.body.order_bump_ativo) ? 'Sim, incluir convite mágico extra de Natal' : 'Não'}}\n\nRetorne o texto corrido pronto para síntese de voz/vídeo, respeitando exatamente a pronúncia informada.",
+              "role": "user"
+            }
+          ]
+        },
+        "options": {
+          "temperature": 0.7
+        }
+      },
+      "id": "b8c4e1a0-1004-4a01-9001-000000000004",
+      "name": "Gerar Roteiro Papai Noel",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [1040, 320],
+      "credentials": {
+        "openAiApi": {
+          "id": "SEU_CREDENTIAL_ID_OPENAI",
+          "name": "OpenAI API (Configurar)"
+        }
+      },
+      "notesInFlow": true,
+      "notes": "Gera o roteiro mágico personalizado usando nome_crianca, pronuncia e elogio. Conecte sua credencial OpenAI nas configurações do nó."
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://SUA-EVOLUTION-API.COM/message/sendMedia/SUA_INSTANCIA",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "SUA_API_KEY_EVOLUTION_OU_ZAPI_CLIENT_TOKEN"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"number\": \"55{{($json.body?.whatsapp_responsavel || $('Webhook Pedido Natal').item.json.body.whatsapp_responsavel).replace(/\\D/g, '')}}\",\n  \"mediatype\": \"video\",\n  \"mimetype\": \"video/mp4\",\n  \"caption\": \"🎄 Ho, ho, ho! O vídeo mágico do Papai Noel para {{$json.body?.nome_crianca || $('Webhook Pedido Natal').item.json.body.nome_crianca}} ficou pronto!\\n\\nPedido: {{$json.body?.pedido_id || $('Webhook Pedido Natal').item.json.body.pedido_id}}\\n\\nRoteiro personalizado:\\n{{$json.message?.content || $json.text || ''}}\",\n  \"media\": \"https://URL-DO-VIDEO-GERADO-NO-SEU-RENDERIZADOR.MP4\",\n  \"fileName\": \"papai-noel-{{$json.body?.pedido_id || $('Webhook Pedido Natal').item.json.body.pedido_id}}.mp4\"\n}",
+        "options": {}
+      },
+      "id": "b8c4e1a0-1005-4a01-9001-000000000005",
+      "name": "Enviar Video WhatsApp",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1320, 320],
+      "notesInFlow": true,
+      "notes": "EVOLUTION API: POST /message/sendMedia/{instancia} com header 'apikey'.\nZ-API: Altere URL para https://api.z-api.io/instances/SUA_INSTANCIA/token/SEU_TOKEN/send-video, header 'Client-Token', e body com campos 'phone', 'video' e 'caption'."
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook Pedido Natal": {
+      "main": [
+        [
+          {
+            "node": "Switch Metodo Pagamento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch Metodo Pagamento": {
+      "main": [
+        [
+          {
+            "node": "Gerar Pix Mercado Pago / Asaas",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Gerar Roteiro Papai Noel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gerar Pix Mercado Pago / Asaas": {
+      "main": [
+        [
+          {
+            "node": "Gerar Roteiro Papai Noel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gerar Roteiro Papai Noel": {
+      "main": [
+        [
+          {
+            "node": "Enviar Video WhatsApp",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "b8c4e1a0-9999-4a01-9001-202612030001",
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "instanceId": "natal-magico-2026"
+  },
+  "id": "natal-magico-pedido-natal",
+  "tags": [
+    {
+      "name": "natal-magico"
+    },
+    {
+      "name": "checkout"
+    }
+  ]
+}
