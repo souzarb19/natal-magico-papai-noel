@@ -68,7 +68,7 @@ export const VideoPreviewModal: React.FC<VideoPreviewModalProps> = ({
         {/* 9:16 Vertical Video Frame */}
         <div className="relative aspect-[9/16] w-full overflow-hidden rounded-2xl bg-slate-900">
           <img
-            src="/santa-preview.jpg"
+            src="./santa-preview.jpg"
             alt="Papai Noel 3D na Oficina do Polo Norte"
             className={`h-full w-full object-cover transition-transform duration-700 ${
               isPlaying ? 'scale-105' : 'scale-100'

@@ -342,7 +342,7 @@ export function App() {
                 <div className="relative rounded-[2.2rem] bg-[#1E293B] p-2.5 shadow-2xl border-2 border-[#F59E0B]/45">
                   <div className="relative aspect-[9/16] w-full overflow-hidden rounded-[1.7rem] bg-slate-900">
                     <img
-                      src="/santa-preview.jpg"
+                      src="./santa-preview.jpg"
                       alt="Prévia do Vídeo 3D Personalizado do Papai Noel"
                       className="h-full w-full object-cover"
                     />
@@ -539,7 +539,7 @@ export function App() {
             {/* Magic Book & Certificate Highlight Banner */}
             <div className="mt-8 mx-auto max-w-3xl rounded-2xl bg-white p-3.5 sm:p-4 border border-amber-200/80 shadow-xs flex flex-col sm:flex-row items-center gap-4">
               <img
-                src="/magic-book.jpg"
+                src="./magic-book.jpg"
                 alt="Livro Mágico do Papai Noel e Certificado Oficial de Bom Comportamento"
                 className="h-24 w-full sm:w-36 rounded-xl object-cover shrink-0"
               />
